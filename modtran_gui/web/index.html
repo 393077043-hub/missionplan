@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MODTRAN ® 5.2.1 — Tape5 生成</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>MODTRAN ® 5.2.1 — Tape5 / TP5 输入</h1>
+      <p style="margin: 0 0 0.5rem">
+        <a href="se.html" style="color: var(--accent)">SE-ATMOSPHERE 风格向导（§9.1 映射 + 调用脚本说明）→</a>
+      </p>
+      <p>
+        按用户手册 §2.1 组装必选卡片：CARD 1、1A、2、3、4、5；若 IEMSCT 为 2 或 4（太阳/lunar 散射辐射），自动插入 CARD 3A1、3A2。若 IEMSCT=3（直接太阳/lunar
+        辐照度），CARD 3 使用手册 §13.2 备用格式。生成文件可保存为 <code>tape5</code> 或与 <code>mod5root.in</code> 中根名对应的
+        <code>*.tp5</code>，在已安装 MODTRAN_R_5.2.1 的工作目录运行可执行程序。
+      </p>
+    </header>
+
+    <div class="presets-bar">
+      <span class="presets-label">快速场景</span>
+      <button type="button" class="secondary" id="presetTransNadir">天底透射（中纬夏→空间）</button>
+      <button type="button" class="secondary" id="presetThermal">热辐射（无太阳）</button>
+      <button type="button" class="secondary" id="presetSolarRad">太阳散射辐亮度</button>
+      <button type="button" class="secondary" id="presetSolarIrr">直接太阳辐照度（IEMSCT=3）</button>
+      <button type="button" class="secondary" id="presetHorizontal">水平路径透射</button>
+    </div>
+
+    <div class="layout">
+      <div class="panel panel-scroll">
+        <h2>输入（与手册字段对应）</h2>
+
+        <fieldset>
+          <legend>CARD 1 — 辐射传输主控（FORMAT 4A1,I1,A1,I4,10I5,1X,I4,F8.0,A7）</legend>
+          <div class="form-grid">
+            <label><span>MODTRN（T/M/C/K…）</span><input id="modtrn" type="text" maxlength="1" title="T/M 或 C/K 相关-k" /></label>
+            <label><span>SPEED（S/M/空）</span><input id="speed" type="text" maxlength="1" /></label>
+            <label><span>BINARY（T/F/空）</span><input id="binary" type="text" maxlength="1" /></label>
+            <label><span>LYMOLC（+/空）</span><input id="lymolc" type="text" maxlength="1" /></label>
+            <label><span>MODEL 大气（0–8）</span><input id="model" type="number" min="0" max="8" step="1" /></label>
+            <label><span>T_BEST（调试用 t/空）</span><input id="t_best" type="text" maxlength="1" /></label>
+            <label><span>ITYPE 路径几何</span><input id="itype" type="number" min="1" max="3" step="1" title="1 水平 2 斜程 3 对空间/地" /></label>
+            <label><span>IEMSCT 模式</span><input id="iemsct" type="number" min="0" max="4" step="1" title="0 透射 1 热 2 热+太阳 3 直接辐照 4 无热散射太阳" /></label>
+            <label><span>IMULT 多次散射</span><input id="imult" type="number" min="-1" max="1" step="1" /></label>
+            <p class="hint span-row">M1–M6、MDEF：使用标准 MODEL 1–6 时常由程序按季节模型重写；此处仍可填 0。</p>
+            <label><span>M1</span><input id="m1" type="number" step="1" /></label>
+            <label><span>M2</span><input id="m2" type="number" step="1" /></label>
+            <label><span>M3</span><input id="m3" type="number" step="1" /></label>
+            <label><span>M4</span><input id="m4" type="number" step="1" /></label>
+            <label><span>M5</span><input id="m5" type="number" step="1" /></label>
+            <label><span>M6</span><input id="m6" type="number" step="1" /></label>
+            <label><span>MDEF</span><input id="mdef" type="number" step="1" /></label>
+            <label><span>I_RD2C（读 2C 剖面）</span><input id="i_rd2c" type="number" min="0" max="1" step="1" /></label>
+            <label><span>NOPRNT</span><input id="noprnt" type="number" step="1" title="0 正常 tape6；见手册" /></label>
+            <label><span>TPTEMP（K，辐射边界）</span><input id="tptemp" type="number" step="0.1" /></label>
+            <label><span>SURREF（A7：反照率文本或 BRDF/LAMBER）</span><input id="surref" type="text" maxlength="7" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>CARD 1A — DISORT / 气体与太阳数据库</legend>
+          <div class="form-grid">
+            <label><span>DIS（T/F/S/空）</span><input id="dis" type="text" maxlength="1" /></label>
+            <label><span>DISAZM</span><input id="disazm" type="text" maxlength="1" /></label>
+            <label><span>DISALB</span><input id="disalb" type="text" maxlength="1" /></label>
+            <label><span>NSTR 流数</span><input id="nstr" type="number" step="1" /></label>
+            <label><span>SFWHM（太阳平滑，0=默认）</span><input id="sfwhm" type="number" step="0.1" /></label>
+            <label><span>CO₂MX（ppmv，0=默认）</span><input id="co2mx" type="number" step="0.1" /></label>
+            <label class="span-2"><span>H2OSTR（≤10 字符；如缩放 1.5 或 +g3.0）</span><input id="h2ostr" type="text" maxlength="10" /></label>
+            <label class="span-2"><span>O3STR（≤10 字符）</span><input id="o3str" type="text" maxlength="10" /></label>
+            <label><span>C_PROF</span><input id="c_prof" type="text" maxlength="1" /></label>
+            <label><span>LSUNFL（如 1=2005 Kurucz）</span><input id="lsunfl" type="text" maxlength="1" /></label>
+            <label><span>LBMNAM 触发符</span><input id="lbmnm" type="text" maxlength="1" /></label>
+            <label><span>LFLTNM 触发符</span><input id="lfltnm" type="text" maxlength="1" /></label>
+            <label><span>H2OAER</span><input id="h2oaer" type="text" maxlength="1" /></label>
+            <label><span>CDTDIR</span><input id="cdtdir" type="text" maxlength="1" /></label>
+            <label><span>SOLCON</span><input id="solcon" type="number" step="0.1" /></label>
+            <label><span>CDASTM</span><input id="cdastm" type="text" maxlength="1" /></label>
+            <label><span>ASTMC</span><input id="astmc" type="number" step="0.01" /></label>
+            <label><span>ASTMX</span><input id="astmx" type="number" step="0.01" /></label>
+            <label><span>ASTMO</span><input id="astmo" type="number" step="0.01" /></label>
+            <label><span>AERRH</span><input id="aerrh" type="number" step="0.1" /></label>
+            <label><span>NSSALB</span><input id="nssalb" type="number" step="1" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>CARD 2 — 气溶胶、云与地表海拔</legend>
+          <div class="form-grid">
+            <label><span>APLUS（空 或 A+）</span><input id="aplus" type="text" maxlength="2" /></label>
+            <label><span>IHAZE</span>
+              <select id="ihaze">
+                <option value="-1">-1 无气溶胶（可有云）</option>
+                <option value="0">0 无气溶胶无云</option>
+                <option value="1" selected>1 农村 VIS 默认 23 km</option>
+                <option value="2">2 农村 5 km</option>
+                <option value="3">3 海军海洋</option>
+                <option value="4">4 LOWTRAN 海洋</option>
+                <option value="5">5 城市 5 km</option>
+                <option value="6">6 对流层 50 km</option>
+                <option value="7">7 用户定义（2D）</option>
+                <option value="8">8 雾 1</option>
+                <option value="9">9 雾 2</option>
+                <option value="10">10 沙漠</option>
+              </select>
+            </label>
+            <label><span>CNOVAM（N/空）</span><input id="cnovam" type="text" maxlength="1" /></label>
+            <label><span>ISEASN</span><input id="iseasn" type="number" min="0" max="2" step="1" /></label>
+            <label><span>ARUSS（空 或 USS）</span><input id="aruss" type="text" maxlength="3" /></label>
+            <label><span>IVULCN</span><input id="ivulcn" type="number" min="0" max="8" step="1" /></label>
+            <label><span>ICSTL（海军海洋）</span><input id="icstl" type="number" min="1" max="10" step="1" /></label>
+            <label><span>ICLD 云雨</span><input id="icld" type="number" min="0" max="19" step="1" /></label>
+            <label><span>IVSA</span><input id="ivsa" type="number" min="0" max="1" step="1" /></label>
+            <label><span>VIS（km，0=模型默认；&lt;0 = -AOD）</span><input id="vis" type="number" step="0.001" /></label>
+            <label><span>WSS 风速 m/s</span><input id="wss" type="number" step="0.1" /></label>
+            <label><span>WHH 平均风速</span><input id="whh" type="number" step="0.1" /></label>
+            <label><span>RAINRT mm/h</span><input id="rainrt" type="number" step="0.01" /></label>
+            <label><span>GNDALT 地面海拔 km</span><input id="gndalt" type="number" step="0.001" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="fieldsetCard3Std">
+          <legend>CARD 3 — 标准几何（§13.1，IEMSCT≠3）</legend>
+          <p class="hint">ITYPE=3 天顶路径常用：填 H1 与 ANGLE；切线高度等在 H2。LENN/PHI 见表 12。</p>
+          <div class="form-grid">
+            <label><span>H1 起点高度 km</span><input id="h1" type="number" step="0.001" /></label>
+            <label><span>H2 km</span><input id="h2" type="number" step="0.001" /></label>
+            <label><span>ANGLE H1 天顶角 °</span><input id="angle" type="number" step="0.001" /></label>
+            <label><span>RANGE 路径长度 km</span><input id="range_geom" type="number" step="0.001" /></label>
+            <label><span>BETA 地心角 °</span><input id="beta" type="number" step="0.001" /></label>
+            <label><span>RO 地球半径 km（0=默认）</span><input id="ro" type="number" step="0.001" /></label>
+            <label><span>LENN 长短路径开关</span><input id="lenn" type="number" min="0" max="1" step="1" /></label>
+            <label><span>几何 LEN（备用 F10，多数情况 0）</span><input id="geom_len" type="number" step="0.001" /></label>
+            <label><span>PHI H2→H1 天顶角 °</span><input id="phi" type="number" step="0.001" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset id="fieldsetCard3I3" class="hidden">
+          <legend>CARD 3 — 直接太阳/月球辐照度（§13.2，IEMSCT=3）</legend>
+          <div class="form-grid">
+            <label><span>IDAY 年积日</span><input id="iday_i3" type="number" min="1" max="366" step="1" /></label>
+            <label><span>ISOURC（0 太阳 1 月球）</span><input id="isourc_i3" type="number" min="0" max="1" step="1" /></label>
+            <label><span>ANGLEM 月球相位 °</span><input id="anglem_i3" type="number" step="0.1" /></label>
+            <label class="span-2 hint">H1/H2/ANGLE/RO 仍使用上方标准区同名项。</label>
+          </div>
+        </fieldset>
+
+        <fieldset id="fieldsetCard3A" class="hidden">
+          <legend>CARD 3A1 / 3A2 — 太阳几何（IEMSCT=2 或 4）</legend>
+          <div class="form-grid">
+            <label><span>IPARM（0/1/2/10/11/12）</span><input id="iparm" type="number" step="1" /></label>
+            <label><span>IPH 相函数</span><input id="iph" type="number" min="0" max="2" step="1" /></label>
+            <label><span>IDAY（3A1）</span><input id="iday_3a" type="number" min="1" max="366" step="1" /></label>
+            <label><span>ISOURC（3A1）</span><input id="isourc_3a" type="number" min="0" max="1" step="1" /></label>
+            <label><span>PARM1（IPARM=2 时为相对方位角）</span><input id="parm1" type="number" step="0.01" /></label>
+            <label><span>PARM2（IPARM=2 时为太阳天顶角）</span><input id="parm2" type="number" step="0.01" /></label>
+            <label><span>PARM3</span><input id="parm3" type="number" step="0.01" /></label>
+            <label><span>PARM4</span><input id="parm4" type="number" step="0.01" /></label>
+            <label><span>TIME UTC 十进制小时</span><input id="time_utc" type="number" step="0.01" /></label>
+            <label><span>PSIPO 方位</span><input id="psipo" type="number" step="0.01" /></label>
+            <label><span>ANGLEM 月相</span><input id="anglem_3a" type="number" step="0.01" /></label>
+            <label><span>G HG 不对称度</span><input id="asym_g" type="number" step="0.01" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>CARD 4 — 光谱（§16）</legend>
+          <div class="form-grid">
+            <label><span>V1 波数 cm⁻¹（或 FLAGS 指定单位）</span><input id="v1" type="number" step="0.0001" /></label>
+            <label><span>V2</span><input id="v2" type="number" step="0.0001" /></label>
+            <label><span>DV</span><input id="dv" type="number" step="0.0001" /></label>
+            <label><span>FWHM</span><input id="fwhm" type="number" step="0.0001" /></label>
+            <label><span>YFLAG（T/R/空）</span><input id="yflag" type="text" maxlength="1" /></label>
+            <label><span>XFLAG（W/M/N/空）</span><input id="xflag" type="text" maxlength="1" /></label>
+            <label><span>DLIMIT（≤8）</span><input id="dlimit" type="text" maxlength="8" /></label>
+            <label><span>FLAGS（7 字符）</span><input id="flags" type="text" maxlength="7" /></label>
+            <label><span>MLFLX</span><input id="mlflx" type="number" step="1" /></label>
+            <label><span>VRFRAC</span><input id="vrfrac" type="number" step="0.0001" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>CARD 5 — IRPT</legend>
+          <div class="form-grid">
+            <label><span>IRPT（重复运行控制）</span><input id="irpt" type="number" step="1" /></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <h2>tape5 预览</h2>
+        <div class="check-row">
+          <input type="checkbox" id="customTape5" />
+          <label for="customTape5" class="inline-label">使用下方文本作为最终 tape5（跳过表单生成）</label>
+        </div>
+        <div class="actions">
+          <button type="button" id="btnRegen" class="secondary">根据表单重新生成</button>
+          <button type="button" id="btnDownload">下载 tape5</button>
+        </div>
+        <textarea id="tape5" spellcheck="false" aria-label="tape5 内容"></textarea>
+        <p class="note">
+          MODEL=0/7/8 且 I_RD2C=1 时需追加 CARD 2C 系剖面；云模式 ICLD=1–10 常需 CARD 2A/2E；本工具不展开这些可选卡，请可在预览中手工追加或使用「自定义
+          tape5」。运行前请确认工作目录下 DATA 与 band model 与 DV/FWHM 匹配（1/5/15 cm⁻¹）。
+        </p>
+      </div>
+    </div>
+
+    <script src="tape5.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

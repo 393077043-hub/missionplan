@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>无人机任务规划软件 Qt 桌面 UI 设计</title>
+  <style>
+    :root {
+      color: #111827;
+      background: #e5e7eb;
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    p {
+      margin: 4px 0 0;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    a {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-size: 13px;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      background: #eff6ff;
+      padding: 8px 10px;
+    }
+
+    main {
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .canvas {
+      width: min(100%, 1440px);
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .notes {
+      width: min(100%, 1440px);
+      margin: 14px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .note {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 90px;
+    }
+
+    .note strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .note span {
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .notes {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>无人机任务规划软件 Qt 桌面 UI 设计稿</h1>
+      <p>1440×900 主工作台：菜单栏、工具栏、资源库 Dock、离线地图航路编辑、任务管理 Dock、状态栏。</p>
+    </div>
+    <div class="actions">
+      <a href="./qt-desktop-ui.svg" target="_blank">打开 SVG 设计稿</a>
+      <a href="./README.md" target="_blank">查看 Qt 映射说明</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="canvas">
+      <img src="./qt-desktop-ui.svg" alt="无人机任务规划软件 Qt 桌面 UI 设计稿" />
+    </section>
+
+    <section class="notes">
+      <div class="note">
+        <strong>Qt 主框架</strong>
+        <span>按 QMainWindow 组织：QMenuBar、QToolBar、左右 QDockWidget、中心地图视图和 QStatusBar。</span>
+      </div>
+      <div class="note">
+        <strong>资源库管理</strong>
+        <span>左侧 Dock 使用 QTabWidget 管理地图库、机场库、地面站库、目标点，列表与详情表单联动。</span>
+      </div>
+      <div class="note">
+        <strong>地图情报与航路</strong>
+        <span>中心区域展示离线 XYZ/TMS 瓦片、目标点、地面站覆盖圈、航路折线和航路点表格。</span>
+      </div>
+      <div class="note">
+        <strong>任务管理</strong>
+        <span>右侧 Dock 放任务树、训练模板、选中对象属性和校验问题，适合直接拆分 Qt Widgets。</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

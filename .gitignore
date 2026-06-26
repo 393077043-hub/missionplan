@@ -1,0 +1,54 @@
+# Build output
+build/
+**/build/
+out/
+dist/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+**/build/Makefile
+**/build/*.vcxproj
+**/build/*.vcxproj.*
+**/build/*.sln
+**/build/*.ninja
+**/build/.ninja_*
+
+# Qt / CMake generated files
+*_autogen/
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor and OS noise
+.vs/
+*.user
+*.suo
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local agent/tooling state
+.agents/
+.superpowers/brainstorm/
+codex-skills-backup-*/
+
+# Generated documents and render artifacts
+build/electronic_recon_solution/
+build/electronic_recon_assets/

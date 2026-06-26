@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SE-ATMOSPHERE 风格 — MODTRAN 5.2 tape5</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .se-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-bottom: 0.75rem;
+      }
+      .se-tabs button {
+        font-size: 0.85rem;
+        padding: 0.35rem 0.65rem;
+      }
+      .se-tabs button.active {
+        border-color: var(--accent);
+        background: rgba(61, 143, 209, 0.2);
+      }
+      .se-panel {
+        display: none;
+      }
+      .se-panel.active {
+        display: block;
+      }
+      .toolbar-run {
+        margin: 0.5rem 0 1rem;
+        padding: 0.75rem;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 6px;
+        border: 1px solid var(--border);
+      }
+      .toolbar-run code {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>SE-ATMOSPHERE 参数布局 → MODTRAN 5.2.1 tape5</h1>
+      <p>
+        依据 OKTAL《UserManual_SE-ATMOSPHERE》结构与附件 <strong>§9.1 Parameters matrix SE-ATMOSPHERE &amp; MODTRAN 5</strong> 映射到标准
+        tape5（含 LBMNAM/T 时的 <strong>CARD 1A2</strong> 与 CDTDIR/T 时的 <strong>CARD 1A4</strong>）。不生成 .atm/.atc；太阳位置用浏览器内简化历元计算代替
+        SE 内核历表。跑计算请在安装目录下使用 PowerShell 脚本调用本机 <code>modtran5.2.1.exe</code>（或 SE 手册中的
+        <code>Mod5.2.0.0_cons.exe</code> 名称）。
+      </p>
+      <p style="margin-top: 0.5rem">
+        <a href="index.html" style="color: var(--accent)">← 卡片专家模式</a>
+      </p>
+    </header>
+
+    <div class="layout">
+      <div class="panel panel-scroll">
+        <h2>配置（类 SE 选项卡）</h2>
+
+        <div class="se-tabs" id="seTabBtns">
+          <button type="button" class="secondary active" data-tab="general">常规 / 光谱路径</button>
+          <button type="button" class="secondary" data-tab="time">霾 / 云（时变一行）</button>
+          <button type="button" class="secondary" data-tab="geom">路径几何</button>
+        </div>
+
+        <div class="se-panel active" id="tab-general">
+          <fieldset>
+            <legend>辐射计算类型（映射 IEMSCT / IMULT / NOPRNT / YFLAG）</legend>
+            <label class="check-row" style="flex-direction: column; align-items: flex-start">
+              <span>计算输出</span>
+              <select id="se_comp_mode">
+                <option value="trans">大气透过率（Transmission，IEMSCT=0）</option>
+                <option value="rad">辐亮度 / 天空 + 太阳散射（Radiance，IEMSCT=2，IMULT=1）</option>
+                <option value="irr">太阳 / 月球直接辐照度（Irradiance，IEMSCT=3）</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>常规参数（对应 SE「General parameters」）</legend>
+            <div class="form-grid">
+              <label><span>大气模型 MODEL</span>
+                <select id="se_model">
+                  <option value="1">Tropical</option>
+                  <option value="2" selected>Midlatitude summer</option>
+                  <option value="3">Midlatitude winter</option>
+                  <option value="4">Subarctic summer</option>
+                  <option value="5">Subarctic winter</option>
+                  <option value="6">1976 US Standard</option>
+                </select>
+              </label>
+              <label><span>MODTRN 算法</span>
+                <select id="se_modtrn">
+                  <option value="T" selected>MODTRAN band（T）</option>
+                  <option value="C">Correlated-k（C）</option>
+                </select>
+              </label>
+              <label><span>SPEED（ correlated-k 时用）</span>
+                <select id="se_speed">
+                  <option value=" " selected>留空</option>
+                  <option value="S">Slow（S）</option>
+                  <option value="M">Medium（M）</option>
+                </select>
+              </label>
+              <label><span>谱步长 Δν（cm⁻¹，决定 band 根名）</span>
+                <select id="se_delta_cm">
+                  <option value="1" selected>1（01_2009）</option>
+                  <option value="5">5（05_2009）</option>
+                  <option value="15">15（15_2009）</option>
+                  <option value="0.1">0.1（p1_2009）</option>
+                </select>
+              </label>
+              <label><span>Band 根名后缀年</span>
+                <select id="se_band_year">
+                  <option value="2009" selected>2009（MODTRAN 手册常用）</option>
+                  <option value="2008">2008（SE 手册示例）</option>
+                </select>
+              </label>
+              <label class="span-2"><span>BMNAME 路径（CARD 1A2，相对 DATDIR）</span>
+                <input id="se_bmname" type="text" placeholder="DATA/01_2009" />
+              </label>
+              <label class="span-2"><span>DATDIR（CARD 1A4，含末尾 / 或 \）</span>
+                <input id="se_datdir" type="text" placeholder="C:\Modtran\DATA\" />
+              </label>
+              <label><span>CO₂ MIX（ppmv，SE 矩阵 365）</span><input id="se_co2" type="number" step="0.1" value="365" /></label>
+              <label><span>气团特征 ICSTL（1–10，海军霾用）</span><input id="se_icstl" type="number" min="1" max="10" value="3" /></label>
+              <label><span>平均风速 WSS（m/s）</span><input id="se_wss" type="number" step="0.1" value="0" /></label>
+              <label><span>24h 平均风速 WHH</span><input id="se_whh" type="number" step="0.1" value="0" /></label>
+              <label><span>日期（年-月-日）</span><input id="se_date" type="date" /></label>
+              <label><span>地方时</span><input id="se_local_time" type="time" value="12:00" step="300" /></label>
+              <label><span>时区偏移（东八 = +8）</span><input id="se_tzh" type="number" step="0.5" value="8" /></label>
+              <label><span>纬度 °N</span><input id="se_lat" type="number" step="0.001" value="40" /></label>
+              <label><span>经度 °E</span><input id="se_lon" type="number" step="0.001" value="116" /></label>
+              <label><span>地面海拔（m）</span><input id="se_gndalt_m" type="number" step="1" value="0" /></label>
+              <label><span>地表温度（°C，→ TPTEMP K）</span><input id="se_tground_c" type="number" step="0.1" value="15" /></label>
+              <label><span>地表发射率 ε（SURREF≈1−ε）</span><input id="se_emiss" type="number" min="0" max="1" step="0.01" value="0.95" /></label>
+              <label><span>平流层 IVULCN</span>
+                <select id="se_ivulcn">
+                  <option value="0" selected>0–1 Background</option>
+                  <option value="2">2 Moderate / Aged</option>
+                  <option value="3">3 High / Fresh</option>
+                  <option value="4">4 High / Aged</option>
+                  <option value="5">5 Moderate / Fresh</option>
+                  <option value="6">6 Moderate / Background</option>
+                  <option value="7">7 High / Background</option>
+                  <option value="8">8 Extreme / Fresh</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>光谱（µm → 转换为 cm⁻¹ 写入 CARD 4；SE：FWHM ≈ 2×DV）</legend>
+            <div class="form-grid">
+              <label><span>λ_min（µm）</span><input id="se_wl1" type="number" step="0.001" value="3" /></label>
+              <label><span>λ_max（µm）</span><input id="se_wl2" type="number" step="0.001" value="5" /></label>
+              <label><span>DV（cm⁻¹）</span><input id="se_dv" type="number" step="0.1" value="5" /></label>
+              <label class="check-row" style="grid-column: 1 / -1">
+                <input type="checkbox" id="se_fwhm_auto" checked />
+                <span>自动 FWHM = 2 × DV（§9.1 Card 4）</span>
+              </label>
+              <label><span>FWHM（cm⁻¹）</span>
+                <input id="se_fwhm" type="number" step="0.1" value="10" readonly />
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="se-panel" id="tab-time">
+          <fieldset>
+            <legend>时变表（首行，对应 SE Time dependent — Haze / Cloud）</legend>
+            <div class="form-grid">
+              <label><span>Haze</span>
+                <select id="se_haze">
+                  <option value="-1">No aerosol（-1）</option>
+                  <option value="1" selected>Rural VIS 23 km（1）</option>
+                  <option value="2">Rural VIS 5 km（2）</option>
+                  <option value="3">Navy maritime（3）</option>
+                  <option value="4">Maritime 23 km（4）</option>
+                  <option value="5">Urban 5 km（5）</option>
+                  <option value="6">Tropospheric 50 km（6）</option>
+                  <option value="8">Fog1（8）</option>
+                  <option value="9">Fog2（9）</option>
+                  <option value="10">Desert（10）</option>
+                </select>
+              </label>
+              <label><span>能见度覆写（km，0=由 IHAZE 默认）</span>
+                <input id="se_vis" type="number" step="0.001" value="0" />
+              </label>
+              <label><span>云 / 降水 ICLD</span>
+                <select id="se_cloud">
+                  <option value="0" selected>无云（0）</option>
+                  <option value="1">Cumulus（1）</option>
+                  <option value="2">Altostratus（2）</option>
+                  <option value="3">Stratus（3）</option>
+                  <option value="4">Stratus/Strato_cum（4）</option>
+                  <option value="5">Nimbostratus（5）</option>
+                  <option value="6">Drizzle（6）</option>
+                  <option value="7">Light rain（7）</option>
+                  <option value="8">Moderate rain（8）</option>
+                  <option value="9">Heavy rain（9）</option>
+                  <option value="10">Extreme rain（10）</option>
+                  <option value="18">Standard cirrus（18）</option>
+                  <option value="19">Sub-visual cirrus（19）</option>
+                </select>
+              </label>
+              <label><span>雨强 RAINRT（mm/h，0=默认）</span><input id="se_rainrt" type="number" step="0.01" value="0" /></label>
+            </div>
+            <p class="hint">ICLD&gt;0 时，MODTRAN 常需 CARD 2A/2E；此处按 SE 矩阵填 -9 默认值行并给出 Cloud 厚度/高度占位（可再手工改预览）。未选云则省略 CARD 2A。</p>
+          </fieldset>
+        </div>
+
+        <div class="se-panel" id="tab-geom">
+          <fieldset>
+            <legend>路径（km / °；对照 §9.1 Card 3）</legend>
+            <div class="form-grid">
+              <label><span>ITYPE</span>
+                <select id="se_itype">
+                  <option value="2">2 两高度斜程</option>
+                  <option value="3" selected>3 对空 / 切线</option>
+                </select>
+              </label>
+              <label><span>传感器高度 H1（km）</span><input id="se_h1" type="number" step="0.001" value="2" /></label>
+              <label><span>H2（km，切线或终点）</span><input id="se_h2" type="number" step="0.001" value="0" /></label>
+              <label><span>斜距 RANGE（km，0=自动由几何）</span><input id="se_range" type="number" step="0.001" value="0" /></label>
+              <label><span>俯仰角 Elevation（°，水平=0，天顶=90）</span><input id="se_elev" type="number" step="0.1" value="60" /></label>
+              <label class="check-row" style="grid-column: 1 / -1">
+                <input type="checkbox" id="se_use_ephem" checked />
+                <span>用日期+地方时+经纬度估算太阳天顶角 / 相对方位（填入 3A2 的 PARM2 / PARM1）</span>
+              </label>
+              <label><span>PARM1（°，仅辐射+关闭历元时：相对方位）</span><input id="se_parm1" type="number" step="0.1" value="0" /></label>
+              <label><span>PARM2（°，仅辐射+关闭历元时：太阳天顶角）</span><input id="se_parm2" type="number" step="0.1" value="45" /></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="toolbar-run">
+          <strong>本机调用 MODTRAN</strong>
+          <p class="hint" style="margin: 0.25rem 0 0.5rem">
+            将预览中的内容保存为工作目录下的 <code>tape5</code>，然后在含 <code>modtran5.2.1.exe</code> 与 DATA 的目录执行：
+          </p>
+          <code id="se_run_example"
+            >powershell -ExecutionPolicy Bypass -File run-modtran.ps1 -Exe &quot;C:\Path\modtran5.2.1.exe&quot; -WorkDir
+            &quot;C:\Path\Run01&quot;</code
+          >
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>tape5 预览</h2>
+        <div class="actions">
+          <button type="button" id="se_btn_gen" class="secondary">按 SE 公式重写</button>
+          <button type="button" id="se_dl">下载 tape5</button>
+        </div>
+        <div class="run-controls">
+          <label class="run-workdir">
+            <span>工作目录（写入 tape5，并生成 tape6/tape7）</span>
+            <input id="se_workdir" type="text" value="D:\Modtran\Run01" />
+          </label>
+          <button type="button" id="se_btn_run" class="primary">开始计算</button>
+        </div>
+        <div class="progress-row">
+          <progress id="se_prog" value="0" max="100"></progress>
+          <span id="se_prog_text">0%</span>
+        </div>
+        <textarea id="se_log" spellcheck="false" aria-label="计算日志" style="min-height: 180px"></textarea>
+        <textarea id="se_tape5" spellcheck="false" style="min-height: 380px"></textarea>
+        <p class="note">
+          与商业 SE-ATMOSPHERE 差异概要：**无** Java GUI / .bat 批处理链、**无** .atm 封装与 SE-RAY 采样网格、**无** JNI 与
+          PHENOMENOLOGICAL；**有** 与 §9.1 一致的 MODTRAN 卡片映射、可选 1A2/1A4、浏览器内太阳位置近似。云竖直模型若需严格默认请再核对 CARD
+          2A 数值或在预览中微调。
+        </p>
+      </div>
+    </div>
+
+    <script src="tape5.js"></script>
+    <script src="se-ephem.js"></script>
+    <script src="se-app.js"></script>
+  </body>
+</html>

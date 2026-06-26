@@ -1,0 +1,6 @@
+
+Warning from CD1:  The user-specified atmosphere option has been selected, but
+                  I_RD2C on CARD 1 is not equal to 1.  It is being set to 1.
+
+Error in OPENBM:  The molecular band model data file DATA/01_2009c.bn4
+                  does not exist.

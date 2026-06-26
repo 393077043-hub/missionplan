@@ -1,0 +1,28 @@
+
+ ********************************************************
+ *                                                      *
+ *  MODTRAN(R)svn-branch-5.2.1                          *
+ *                                                      *
+ *  Developed collaboratively by SPECTRAL SCIENCES,     *
+ *  INC. (www.spectral.com) and the AIR FORCE RESEARCH  *
+ *  LABORATORY (www.vs.afrl.af.mil/Division/VSBYB)      *
+ *                                                      *
+ *  Please address questions/comments to                *
+ *  modtran@spectral.com and/or Gail.Anderson@noaa.gov  *
+ *                                                      *
+ ********************************************************
+
+Warning from CD1:  The user-specified atmosphere option has been selected, but
+                  I_RD2C on CARD 1 is not equal to 1.  It is being set to 1.
+
+ CARD 1  *****  0 02   2   21    0    0    0    0    0    0    0    0    1    0   0.000 0  0  
+
+ CARD 1A *****FFF  123.0   2.00000                             0     0.000    0.0000    0.0000    0.0000    0.0000         0
+
+ MOLECULAR BAND MODEL DATA FILES
+ -------------------------------
+ DATA/01_2009c.bn4
+ DATA/01_2009t.bin
+
+Error in OPENBM:  The molecular band model data file DATA/01_2009c.bn4
+                  does not exist.
